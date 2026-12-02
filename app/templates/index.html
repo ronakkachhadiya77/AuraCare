@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraCare | Modern Healthcare Companion</title>
+    <!-- Bootstrap 5.3 CSS (Official CDN) -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous"
+    >
+    <!-- AuraCare Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body id="top">
+    <!-- Responsive Bootstrap 5 Navbar -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg custom-navbar" aria-label="Primary navigation">
+            <div class="container">
+                <a class="navbar-brand brand" href="#top">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">AuraCare</span>
+                </a>
+
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3 nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="#top">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#highlights">Services</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">About</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-grid d-lg-block mt-2 mt-lg-0">
+                        <a href="#highlights" class="btn btn-nav">Get Started</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Responsive Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-12 col-lg-7 hero-text text-center text-lg-start">
+                        <span class="hero-badge">Patient-Centered Healthcare</span>
+                        <h1>Welcome to AuraCare!</h1>
+                        <p class="mx-auto mx-lg-0">
+                            Your calm, modern health companion designed to keep your care
+                            organized, clear, and accessible whenever you need it.
+                        </p>
+
+                        <div class="hero-actions d-grid d-sm-flex justify-content-sm-center justify-content-lg-start gap-3">
+                            <button type="button" class="btn btn-care-primary">Get Started</button>
+                            <a href="#highlights" class="btn btn-care-outline">Learn More</a>
+                        </div>
+
+                        <div class="hero-stats d-flex flex-wrap justify-content-center justify-content-lg-start gap-4">
+                            <div class="stat-item">
+                                <strong>24/7</strong>
+                                <span>Care Access</span>
+                            </div>
+                            <div class="stat-item">
+                                <strong>Simple</strong>
+                                <span>Health Tracking</span>
+                            </div>
+                            <div class="stat-item">
+                                <strong>Trusted</strong>
+                                <span>Modern Design</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Healthcare Visual Card -->
+                    <div class="col-12 col-lg-5">
+                        <div class="care-card">
+                            <div class="care-card-header">
+                                <span class="care-pulse-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12h4l3-7 4 14 3-7h4" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2>AuraCare Overview</h2>
+                                    <p class="mb-0">Designed for clarity &amp; comfort</p>
+                                </div>
+                            </div>
+
+                            <div class="care-items">
+                                <div class="care-item">
+                                    <span class="dot dot-blue"></span>
+                                    <div>
+                                        <h3>Daily Wellness</h3>
+                                        <p class="mb-0">Keep everyday health goals in clear view.</p>
+                                    </div>
+                                </div>
+                                <div class="care-item">
+                                    <span class="dot dot-sky"></span>
+                                    <div>
+                                        <h3>Care Continuity</h3>
+                                        <p class="mb-0">Organized support across every step.</p>
+                                    </div>
+                                </div>
+                                <div class="care-item">
+                                    <span class="dot dot-navy"></span>
+                                    <div>
+                                        <h3>Peace of Mind</h3>
+                                        <p class="mb-0">A clean experience built around people.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Care Pillars Section -->
+        <section id="highlights" class="highlights">
+            <div class="container">
+                <div class="section-heading">
+                    <h2>Healthcare Made Approachable</h2>
+                    <p class="mb-0">Clean structure, reliable guidance, and a calming blue-and-white experience.</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-4">
+                        <article class="pillar-card h-100">
+                            <h3>Clear Information</h3>
+                            <p class="mb-0">Easy-to-read layouts help patients and families focus on what matters most.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <article class="pillar-card h-100">
+                            <h3>Responsive Everywhere</h3>
+                            <p class="mb-0">Works smoothly across desktop, tablet, and mobile screens at home or on the go.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <article class="pillar-card h-100">
+                            <h3>Built to Grow</h3>
+                            <p class="mb-0">A clean, modular foundation ready for upcoming AuraCare features.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="about" class="footer">
+        <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 footer-content">
+            <p class="mb-0"><strong>AuraCare</strong> &mdash; Simple, caring digital healthcare.</p>
+            <span>&copy; 2026 AuraCare</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS Bundle (Official CDN) -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"
+    ></script>
+</body>
+</html>
