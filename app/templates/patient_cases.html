@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}My Cases | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Patient Care Tracker</span>
+                <h1 class="h2 fw-bold mb-1">My Care Cases</h1>
+                <p class="text-secondary mb-0">View your case reference numbers, assigned coordinator, and current status.</p>
+            </div>
+            <a href="{{ url_for('patient_portal') }}" class="btn btn-nav-outline align-self-start">Back to Portal</a>
+        </div>
+
+        <div class="care-card p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>Reference #</th>
+                            <th>Title</th>
+                            <th>Hospital / Doctor</th>
+                            <th>Assigned Coordinator</th>
+                            <th>Status</th>
+                            <th>Updated</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cases %}
+                            {% set coord = item.assigned_coordinator %}
+                            <tr>
+                                <td class="fw-semibold text-primary">{{ item.case_number }}</td>
+                                <td>{{ item.title }}</td>
+                                <td class="text-secondary small">
+                                    <div>{{ item.hospital.name if item.hospital else "Pending Hospital" }}</div>
+                                    <div>{{ item.doctor.full_name if item.doctor else "Pending Doctor" }}</div>
+                                </td>
+                                <td class="text-secondary">
+                                    {% if coord %}
+                                        {{ coord.full_name }} ({{ coord.staff_type|title }})
+                                    {% else %}
+                                        Pending Assignment
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if item.status == 'open' %}text-bg-primary{% elif item.status == 'in_progress' %}text-bg-info{% elif item.status == 'resolved' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                        {{ item.status|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+                                <td class="text-secondary small">{{ item.updated_at.strftime('%Y-%m-%d') }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('patient_case_detail', case_id=item.id) }}" class="btn btn-sm btn-nav-outline">
+                                        View Status
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary py-4">
+                                    You do not have any care cases on file yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

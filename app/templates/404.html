@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found | AuraCare{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="auth-card text-center">
+                    <span class="hero-badge mb-3">404 Not Found</span>
+                    <h1 class="auth-title">Page Not Found</h1>
+                    <p class="auth-subtitle mb-4">
+                        The page or record you requested could not be found.
+                    </p>
+                    <a href="{{ url_for('home') }}" class="btn btn-care-primary">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

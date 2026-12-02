@@ -1,0 +1,84 @@
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="pillar-card h-100">
+            <h3>Quotation Total</h3>
+            <p class="fs-3 fw-bold text-dark mb-1">
+                {{ summary.currency }} {{ "%.2f"|format(summary.quotation_total) }}
+            </p>
+            <span class="small text-secondary">
+                {% if summary.active_quote %}
+                    {{ summary.active_quote.quote_number }} ({{ summary.active_quote.status|title }})
+                {% else %}
+                    No quotation created yet
+                {% endif %}
+            </span>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="pillar-card h-100">
+            <h3>Amount Paid</h3>
+            <p class="fs-3 fw-bold text-success mb-1">
+                {{ summary.currency }} {{ "%.2f"|format(summary.amount_paid) }}
+            </p>
+            <span class="small text-secondary">{{ case.payments|length }} recorded payment(s)</span>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="pillar-card h-100">
+            <h3>Remaining Balance</h3>
+            <p class="fs-3 fw-bold text-primary mb-1">
+                {{ summary.currency }} {{ "%.2f"|format(summary.remaining_balance) }}
+            </p>
+            <span class="badge {% if summary.payment_status == 'Paid in Full' %}text-bg-success{% elif summary.payment_status == 'Partially Paid' %}text-bg-info{% elif summary.payment_status == 'Unpaid' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                {{ summary.payment_status }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="care-card p-3 p-md-4">
+    <h2 class="h5 fw-bold text-primary mb-3">Recorded Payments ({{ case.payments|length }})</h2>
+    {% if case.payments %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="text-secondary small text-uppercase">
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Receipt #</th>
+                        <th>Notes</th>
+                        <th class="text-end">Receipt File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pay in case.payments %}
+                        <tr>
+                            <td class="fw-semibold">{{ pay.payment_date.strftime('%Y-%m-%d') }}</td>
+                            <td class="fw-semibold text-success">{{ pay.currency }} {{ "%.2f"|format(pay.amount) }}</td>
+                            <td>
+                                <span class="badge text-bg-light border text-dark">
+                                    {{ method_labels.get(pay.payment_method, pay.payment_method|title) }}
+                                </span>
+                            </td>
+                            <td class="text-secondary">{{ pay.receipt_number or "—" }}</td>
+                            <td class="text-secondary small">{{ pay.notes or "—" }}</td>
+                            <td class="text-end">
+                                {% if pay.receipt_stored_filename %}
+                                    <div class="d-inline-flex gap-2">
+                                        <a href="{{ url_for('view_payment_receipt', payment_id=pay.id) }}" target="_blank" rel="noopener" class="btn btn-sm btn-nav-outline">View</a>
+                                        <a href="{{ url_for('download_payment_receipt', payment_id=pay.id) }}" class="btn btn-sm btn-nav">Download</a>
+                                    </div>
+                                {% else %}
+                                    <span class="small text-secondary">None</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary mb-0">No payments recorded for this case yet.</p>
+    {% endif %}
+</div>

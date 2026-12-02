@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Tracking | {{ case.case_number }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">{{ case.case_number }}</span>
+                <h1 class="h2 fw-bold mb-1">Payment Tracking</h1>
+                <p class="text-secondary mb-0">
+                    Patient: <strong>{{ case.patient.full_name }}</strong> &mdash; {{ case.title }}
+                </p>
+            </div>
+            <a href="{{ url_for('staff_case_detail', case_id=case.id) }}" class="btn btn-nav-outline align-self-start">Back to Case</a>
+        </div>
+
+        <div class="auth-card mb-4">
+            <h2 class="h5 fw-bold text-primary mb-3">Record New Payment</h2>
+            <form method="POST" action="{{ url_for('staff_case_payments', case_id=case.id) }}" enctype="multipart/form-data" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-4">
+                        {{ form.amount.label(class="form-label fw-semibold") }}
+                        <div class="input-group">
+                            <span class="input-group-text">{{ summary.currency }}</span>
+                            {{ form.amount(
+                                class="form-control" + (" is-invalid" if form.amount.errors else ""),
+                                step="0.01",
+                                min="0.01",
+                                placeholder="0.00"
+                            ) }}
+                            {% for error in form.amount.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-4">
+                        {{ form.payment_date.label(class="form-label fw-semibold") }}
+                        {{ form.payment_date(
+                            class="form-control" + (" is-invalid" if form.payment_date.errors else ""),
+                            type="date"
+                        ) }}
+                        {% for error in form.payment_date.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-sm-4">
+                        {{ form.payment_method.label(class="form-label fw-semibold") }}
+                        {{ form.payment_method(
+                            class="form-select" + (" is-invalid" if form.payment_method.errors else "")
+                        ) }}
+                        {% for error in form.payment_method.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-5">
+                        {{ form.receipt_number.label(class="form-label fw-semibold") }}
+                        {{ form.receipt_number(
+                            class="form-control" + (" is-invalid" if form.receipt_number.errors else ""),
+                            placeholder="e.g. RCPT-2026-001 or TXN ID"
+                        ) }}
+                        {% for error in form.receipt_number.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-md-7">
+                        {{ form.receipt_file.label(class="form-label fw-semibold") }}
+                        {{ form.receipt_file(
+                            class="form-control" + (" is-invalid" if form.receipt_file.errors else ""),
+                            accept=".pdf,.jpg,.jpeg,.png"
+                        ) }}
+                        {% for error in form.receipt_file.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    {{ form.notes.label(class="form-label fw-semibold") }}
+                    {{ form.notes(
+                        class="form-control" + (" is-invalid" if form.notes.errors else ""),
+                        rows="2",
+                        placeholder="Optional deposit details or remarks"
+                    ) }}
+                    {% for error in form.notes.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    {{ form.submit(class="btn btn-care-primary") }}
+                </div>
+            </form>
+        </div>
+
+        {% include "_payment_ledger.html" %}
+    </div>
+</section>
+{% endblock %}

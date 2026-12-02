@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Portal | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Authenticated Portal</span>
+                <h1 class="h2 fw-bold mb-1">Patient Care Overview</h1>
+                <p class="text-secondary mb-0">
+                    Signed in as <strong>{{ current_user.display_name }}</strong> ({{ current_user.role|title }}).
+                </p>
+            </div>
+            {% if current_user.is_patient %}
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('patient_cases') }}" class="btn btn-care-outline">My Care Cases</a>
+                    <a href="{{ url_for('patient_profile') }}" class="btn btn-care-primary">View / Edit My Profile</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="care-card">
+            <h2 class="h5 fw-bold mb-3">Profile Summary</h2>
+            {% if current_user.patient_profile %}
+                {% set p = current_user.patient_profile %}
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <span class="small text-secondary d-block">Full Name</span>
+                        <strong>{{ p.full_name }}</strong>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <span class="small text-secondary d-block">Phone</span>
+                        <strong>{{ p.phone or "Not provided" }}</strong>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <span class="small text-secondary d-block">Blood Group</span>
+                        <strong>{{ p.blood_group or "Not provided" }}</strong>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <span class="small text-secondary d-block">Date of Birth</span>
+                        <strong>{{ p.date_of_birth.strftime('%Y-%m-%d') if p.date_of_birth else "Not provided" }}</strong>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <span class="small text-secondary d-block">Emergency Contact</span>
+                        <strong>{{ p.emergency_contact_name or "Not provided" }}</strong>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <span class="small text-secondary d-block">Emergency Phone</span>
+                        <strong>{{ p.emergency_contact_phone or "Not provided" }}</strong>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0">
+                    Your account is active and ready. Care updates and case tracking features will appear here.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

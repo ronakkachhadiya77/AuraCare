@@ -1,0 +1,53 @@
+<div class="care-card mt-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-primary mb-1">Quotations ({{ case.quotations|length }})</h2>
+            <p class="small text-secondary mb-0">Versioned cost estimates with treatment, hospital, travel, accommodation, and service charges.</p>
+        </div>
+        {% if current_user.is_staff or current_user.is_admin %}
+            <a href="{{ url_for('staff_create_quotation', case_id=case.id) }}" class="btn btn-sm btn-care-primary align-self-start">
+                + Create Quotation
+            </a>
+        {% endif %}
+    </div>
+
+    {% if case.quotations %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="text-secondary small text-uppercase">
+                        <th>Quote #</th>
+                        <th>Version</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quote in case.quotations %}
+                        <tr>
+                            <td class="fw-semibold text-primary">{{ quote.quote_number }}</td>
+                            <td>v{{ quote.version }}</td>
+                            <td class="fw-semibold">{{ quote.currency }} {{ "%.2f"|format(quote.total_amount) }}</td>
+                            <td>
+                                <span class="badge {% if quote.status == 'approved' %}text-bg-success{% elif quote.status == 'rejected' %}text-bg-danger{% elif quote.status == 'superseded' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                                    {{ quote.status|title }}
+                                </span>
+                            </td>
+                            <td class="text-secondary small">{{ quote.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a href="{{ url_for('view_quotation', quote_id=quote.id) }}" class="btn btn-sm btn-nav-outline">View</a>
+                                    <a href="{{ url_for('download_quotation_pdf', quote_id=quote.id) }}" class="btn btn-sm btn-nav">PDF</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary mb-0">No quotations created for this case yet.</p>
+    {% endif %}
+</div>

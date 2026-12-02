@@ -1,0 +1,45 @@
+<div class="care-card mt-4 mb-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-primary mb-1">Patient Journey Timeline</h2>
+            <p class="small text-secondary mb-0">
+                Follow every care milestone from initial enquiry through post-treatment follow-up.
+            </p>
+        </div>
+        <span class="user-pill align-self-start">
+            {{ timeline_completed }} of {{ timeline_steps|length }} Completed
+        </span>
+    </div>
+
+    {% set timeline_pct = ((timeline_completed * 100) // timeline_steps|length) if timeline_steps|length > 0 else 0 %}
+    <div class="progress mb-4" role="progressbar" aria-valuenow="{{ timeline_pct }}" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+        <div class="progress-bar bg-primary" style="width: {{ timeline_pct }}%;"></div>
+    </div>
+
+    <div class="journey-timeline">
+        {% for step in timeline_steps %}
+            <div class="timeline-step timeline-step-{{ step.state }}">
+                <div class="timeline-marker" aria-hidden="true">
+                    {% if step.state == 'completed' %}
+                        &#10003;
+                    {% else %}
+                        {{ step.number }}
+                    {% endif %}
+                </div>
+                <div class="timeline-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                        <h3 class="h6 fw-bold mb-0">{{ step.title }}</h3>
+                        {% if step.state == 'completed' %}
+                            <span class="badge text-bg-success">Completed</span>
+                        {% elif step.state == 'current' %}
+                            <span class="badge text-bg-primary">Current Step</span>
+                        {% else %}
+                            <span class="badge text-bg-light border text-secondary">Upcoming</span>
+                        {% endif %}
+                    </div>
+                    <p class="small text-secondary mb-0">{{ step.summary }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>

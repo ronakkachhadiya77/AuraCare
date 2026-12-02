@@ -1,0 +1,55 @@
+<div class="care-card mt-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-primary mb-1">
+                Payment Summary
+                <span class="badge ms-2 {% if payment_summary.payment_status == 'Paid in Full' %}text-bg-success{% elif payment_summary.payment_status == 'Partially Paid' %}text-bg-info{% elif payment_summary.payment_status == 'Unpaid' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                    {{ payment_summary.payment_status }}
+                </span>
+            </h2>
+            <p class="small text-secondary mb-0">
+                {% if payment_summary.active_quote %}
+                    Based on {{ payment_summary.active_quote.quote_number }} (v{{ payment_summary.active_quote.version }}, {{ payment_summary.active_quote.status|title }}).
+                {% else %}
+                    No quotation issued for this case yet.
+                {% endif %}
+            </p>
+        </div>
+        {% if current_user.is_staff or current_user.is_admin %}
+            <a href="{{ url_for('staff_case_payments', case_id=case.id) }}" class="btn btn-sm btn-care-primary align-self-start">
+                Manage Payments
+            </a>
+        {% else %}
+            <a href="{{ url_for('patient_case_payments', case_id=case.id) }}" class="btn btn-sm btn-care-primary align-self-start">
+                View Payments
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-sm-4">
+            <div class="p-3 rounded-3 bg-light border h-100">
+                <span class="small text-secondary d-block">Quotation Total</span>
+                <strong class="fs-5 text-dark">
+                    {{ payment_summary.currency }} {{ "%.2f"|format(payment_summary.quotation_total) }}
+                </strong>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="p-3 rounded-3 bg-light border h-100">
+                <span class="small text-secondary d-block">Amount Paid</span>
+                <strong class="fs-5 text-success">
+                    {{ payment_summary.currency }} {{ "%.2f"|format(payment_summary.amount_paid) }}
+                </strong>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="p-3 rounded-3 bg-light border h-100">
+                <span class="small text-secondary d-block">Remaining Balance</span>
+                <strong class="fs-5 text-primary">
+                    {{ payment_summary.currency }} {{ "%.2f"|format(payment_summary.remaining_balance) }}
+                </strong>
+            </div>
+        </div>
+    </div>
+</div>

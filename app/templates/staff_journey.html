@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Journey Coordination | {{ case.case_number }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                    <div>
+                        <span class="hero-badge mb-2">{{ case.case_number }}</span>
+                        <h1 class="h2 fw-bold mb-1">Patient Journey Coordination</h1>
+                        <p class="text-secondary mb-0">
+                            Patient: <strong>{{ case.patient.full_name }}</strong> &mdash; {{ case.title }}
+                        </p>
+                    </div>
+                    <a href="{{ url_for('staff_case_detail', case_id=case.id) }}" class="btn btn-nav-outline align-self-start">Back to Case</a>
+                </div>
+
+                {% if errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Please fix the following issues:</strong>
+                        <ul class="mb-0 mt-1">
+                            {% for err in errors %}
+                                <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('staff_case_journey', case_id=case.id) }}" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    {% include "_journey_timeline.html" %}
+
+                    <div class="care-card p-3 p-md-4 mb-4">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-12 col-md-6">
+                                <h2 class="h5 fw-bold text-primary mb-1">Current Journey Milestone</h2>
+                                <p class="small text-secondary mb-0">
+                                    Automatically advances with case events, or set any milestone manually.
+                                </p>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <select name="milestone_stage" class="form-select" aria-label="Current journey milestone">
+                                    {% for m_key, m_title, _m_desc in milestones %}
+                                        <option value="{{ m_key }}" {% if selected_stage == m_key %}selected{% endif %}>
+                                            {{ loop.index }}. {{ m_title }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-3 mb-4">
+                        {% for item in journey_rows %}
+                            <div class="care-card p-3 p-md-4">
+                                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                                    <h2 class="h5 fw-bold text-primary mb-0">{{ item.label }}</h2>
+                                    <div style="min-width: 190px;">
+                                        <select name="{{ item.key }}_status" class="form-select form-select-sm" aria-label="{{ item.label }} status">
+                                            {% for st_key, st_label in statuses %}
+                                                <option value="{{ st_key }}" {% if item.status == st_key %}selected{% endif %}>{{ st_label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-5">
+                                        <label class="form-label fw-semibold small">Provider / Reference</label>
+                                        <input
+                                            type="text"
+                                            name="{{ item.key }}_reference"
+                                            class="form-control"
+                                            value="{{ item.reference }}"
+                                            placeholder="e.g. Flight #, Hotel name, Driver contact"
+                                        >
+                                    </div>
+                                    <div class="col-12 col-md-3">
+                                        <label class="form-label fw-semibold small">Scheduled Date &amp; Time</label>
+                                        <input
+                                            type="datetime-local"
+                                            name="{{ item.key }}_scheduled_at"
+                                            class="form-control"
+                                            value="{{ item.scheduled_input }}"
+                                        >
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label fw-semibold small">Coordinator Notes</label>
+                                        <input
+                                            type="text"
+                                            name="{{ item.key }}_notes"
+                                            class="form-control"
+                                            value="{{ item.notes }}"
+                                            placeholder="Pickup gate, visa checklist, etc."
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('staff_case_detail', case_id=case.id) }}" class="btn btn-care-outline">Cancel</a>
+                        <button type="submit" class="btn btn-care-primary">Save Journey Updates</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

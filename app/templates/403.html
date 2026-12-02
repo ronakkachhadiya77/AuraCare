@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied | AuraCare{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="auth-card text-center">
+                    <span class="hero-badge mb-3">403 Forbidden</span>
+                    <h1 class="auth-title">Access Denied</h1>
+                    <p class="auth-subtitle mb-4">
+                        You do not have permission to view this page with your current role
+                        ({{ current_user.role|title if current_user.is_authenticated else "Guest" }}).
+                    </p>
+                    <a href="{{ url_for('home') }}" class="btn btn-care-primary">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

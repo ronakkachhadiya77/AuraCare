@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Service Management | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Journey &amp; Logistics</span>
+                <h1 class="h2 fw-bold mb-1">Service Management</h1>
+                <p class="text-secondary mb-0">Track flight, visa assistance, hotel, airport pickup, and local transport services.</p>
+            </div>
+            <a href="{{ url_for('staff_cases') }}" class="btn btn-nav-outline align-self-start">Go to Cases</a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{{ url_for('staff_services') }}" class="btn btn-sm {% if not service_filter %}btn-nav{% else %}btn-nav-outline{% endif %}">All Services</a>
+            {% for key, label in journey_services %}
+                <a href="{{ url_for('staff_services', service_type=key) }}" class="btn btn-sm {% if service_filter == key %}btn-nav{% else %}btn-nav-outline{% endif %}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="care-card p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>Service</th>
+                            <th>Case #</th>
+                            <th>Patient</th>
+                            <th>Reference</th>
+                            <th>Scheduled</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for svc in services %}
+                            <tr>
+                                <td class="fw-semibold">{{ service_labels.get(svc.service_type, svc.service_type|title) }}</td>
+                                <td><a href="{{ url_for('staff_case_detail', case_id=svc.case_id) }}" class="text-decoration-none fw-semibold">{{ svc.case.case_number }}</a></td>
+                                <td>{{ svc.case.patient.full_name }}</td>
+                                <td class="text-secondary">{{ svc.provider_or_reference or "—" }}</td>
+                                <td class="text-secondary small">{{ svc.scheduled_at.strftime('%Y-%m-%d %H:%M UTC') if svc.scheduled_at else "—" }}</td>
+                                <td>
+                                    <span class="badge {% if svc.status == 'completed' %}text-bg-success{% elif svc.status == 'arranged' %}text-bg-primary{% elif svc.status == 'in_progress' %}text-bg-info{% elif svc.status == 'not_required' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                                        {{ status_labels.get(svc.status, svc.status|title) }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('staff_case_journey', case_id=svc.case_id) }}" class="btn btn-sm btn-nav-outline">Manage Journey</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary py-4">No journey services recorded yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

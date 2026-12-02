@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ case.case_number }} | AuraCare{% endblock %}
+
+{% block content %}
+{% set coord = case.assigned_coordinator %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">{{ case.case_number }}</span>
+                <h1 class="h2 fw-bold mb-1">{{ case.title }}</h1>
+                <p class="text-secondary mb-0">Live status and coordinator updates for your case.</p>
+            </div>
+            <a href="{{ url_for('patient_cases') }}" class="btn btn-nav-outline align-self-start">Back to My Cases</a>
+        </div>
+
+        <div class="care-card">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-md-3">
+                    <span class="small text-secondary d-block">Case Reference</span>
+                    <strong class="text-primary">{{ case.case_number }}</strong>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <span class="small text-secondary d-block">Status</span>
+                    <span class="badge {% if case.status == 'open' %}text-bg-primary{% elif case.status == 'in_progress' %}text-bg-info{% elif case.status == 'resolved' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                        {{ case.status|replace('_', ' ')|title }}
+                    </span>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <span class="small text-secondary d-block">Priority</span>
+                    <strong>{{ case.priority|title }}</strong>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <span class="small text-secondary d-block">Assigned Coordinator</span>
+                    <strong>
+                        {% if coord %}
+                            {{ coord.full_name }} ({{ coord.staff_type|title }})
+                        {% else %}
+                            Pending Assignment
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6">
+                    <span class="small text-secondary d-block">Hospital</span>
+                    <strong>
+                        {% if case.hospital %}
+                            {{ case.hospital.name }} ({{ case.hospital.city }})
+                        {% else %}
+                            Pending Assignment
+                        {% endif %}
+                    </strong>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <span class="small text-secondary d-block">Assigned Doctor</span>
+                    <strong>
+                        {% if case.doctor %}
+                            {{ case.doctor.full_name }}
+                            {% if case.doctor.specialty %}({{ case.doctor.specialty.name }}){% endif %}
+                        {% else %}
+                            Pending Assignment
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <hr class="my-4 border-primary-subtle">
+
+            <div class="mb-4">
+                <h2 class="h6 fw-bold text-uppercase text-secondary mb-2">Case Summary</h2>
+                <p class="mb-0">{{ case.description or "No summary added yet." }}</p>
+            </div>
+
+            <div class="mb-4">
+                <h2 class="h6 fw-bold text-uppercase text-secondary mb-2">Coordinator Notes</h2>
+                <div class="p-3 rounded-3 bg-light border">
+                    {{ case.notes or "No coordinator notes added yet." }}
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-4 small text-secondary">
+                <span>Created: {{ case.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+                <span>Last Updated: {{ case.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+                {% if case.closed_at %}
+                    <span>Closed: {{ case.closed_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% include "_journey_timeline.html" %}
+
+        {% include "_case_journey.html" %}
+
+        {% include "_case_quotations.html" %}
+
+        {% include "_case_payments.html" %}
+
+        {% set upload_action = url_for('patient_upload_case_document', case_id=case.id) %}
+        {% include "_case_documents.html" %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}{{ case.case_number if is_edit else "New Case" }} | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                    <div>
+                        <span class="hero-badge mb-2">
+                            {% if is_edit %}{{ case.case_number }}{% else %}New Patient Case{% endif %}
+                        </span>
+                        <h1 class="h2 fw-bold mb-1">
+                            {% if is_edit %}Update Patient Case{% else %}Create Patient Case{% endif %}
+                        </h1>
+                        <p class="text-secondary mb-0">
+                            {% if is_edit %}
+                                Patient: <strong>{{ case.patient.full_name }}</strong>
+                            {% else %}
+                                Assign a care coordinator and initial case status.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <a href="{{ url_for('staff_cases') }}" class="btn btn-nav-outline align-self-start">Back to Cases</a>
+                </div>
+
+                <div class="auth-card">
+                    <form
+                        method="POST"
+                        action="{{ url_for('staff_case_detail', case_id=case.id) if is_edit else url_for('staff_create_case') }}"
+                        novalidate
+                    >
+                        {{ form.hidden_tag() }}
+
+                        <div class="row g-3 mb-3">
+                            {% if not is_edit %}
+                                <div class="col-12 col-sm-6">
+                                    {{ form.patient_id.label(class="form-label fw-semibold") }}
+                                    {{ form.patient_id(
+                                        class="form-select" + (" is-invalid" if form.patient_id.errors else "")
+                                    ) }}
+                                    {% for error in form.patient_id.errors %}
+                                        <div class="invalid-feedback">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    {{ form.case_number.label(class="form-label fw-semibold") }}
+                                    {{ form.case_number(
+                                        class="form-control" + (" is-invalid" if form.case_number.errors else ""),
+                                        placeholder="Auto-generated if left blank"
+                                    ) }}
+                                    {% for error in form.case_number.errors %}
+                                        <div class="invalid-feedback">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold">Case Reference Number</label>
+                                    <input type="text" class="form-control bg-light fw-semibold" value="{{ case.case_number }}" disabled>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold">Patient</label>
+                                    <input type="text" class="form-control bg-light" value="{{ case.patient.full_name }}" disabled>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label fw-semibold") }}
+                            {{ form.title(
+                                class="form-control" + (" is-invalid" if form.title.errors else ""),
+                                placeholder="e.g. Post-visit follow-up care plan"
+                            ) }}
+                            {% for error in form.title.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-sm-6">
+                                {{ form.hospital_id.label(class="form-label fw-semibold") }}
+                                {{ form.hospital_id(
+                                    class="form-select" + (" is-invalid" if form.hospital_id.errors else "")
+                                ) }}
+                                {% for error in form.hospital_id.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                {{ form.doctor_id.label(class="form-label fw-semibold") }}
+                                {{ form.doctor_id(
+                                    class="form-select" + (" is-invalid" if form.doctor_id.errors else "")
+                                ) }}
+                                {% for error in form.doctor_id.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-sm-4">
+                                {{ form.coordinator_id.label(class="form-label fw-semibold") }}
+                                {{ form.coordinator_id(
+                                    class="form-select" + (" is-invalid" if form.coordinator_id.errors else "")
+                                ) }}
+                                {% for error in form.coordinator_id.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.status.label(class="form-label fw-semibold") }}
+                                {{ form.status(
+                                    class="form-select" + (" is-invalid" if form.status.errors else "")
+                                ) }}
+                                {% for error in form.status.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.priority.label(class="form-label fw-semibold") }}
+                                {{ form.priority(
+                                    class="form-select" + (" is-invalid" if form.priority.errors else "")
+                                ) }}
+                                {% for error in form.priority.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label fw-semibold") }}
+                            {{ form.description(
+                                class="form-control" + (" is-invalid" if form.description.errors else ""),
+                                rows="3",
+                                placeholder="Summary of the patient's care need or case details"
+                            ) }}
+                            {% for error in form.description.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.notes.label(class="form-label fw-semibold") }}
+                            {{ form.notes(
+                                class="form-control" + (" is-invalid" if form.notes.errors else ""),
+                                rows="3",
+                                placeholder="Care coordinator notes, next steps, or status updates"
+                            ) }}
+                            {% for error in form.notes.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                            {% if is_edit %}
+                                <span class="small text-secondary">
+                                    Last updated: {{ case.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}
+                                </span>
+                            {% else %}
+                                <span></span>
+                            {% endif %}
+                            {{ form.submit(class="btn btn-care-primary") }}
+                        </div>
+                    </form>
+                </div>
+
+                {% if is_edit %}
+                    {% include "_journey_timeline.html" %}
+                    {% include "_case_journey.html" %}
+                    {% include "_case_quotations.html" %}
+                    {% include "_case_payments.html" %}
+                    {% set upload_action = url_for('staff_upload_case_document', case_id=case.id) %}
+                    {% include "_case_documents.html" %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

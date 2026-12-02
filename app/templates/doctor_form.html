@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit Doctor" if is_edit else "Add Doctor" }} | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-7">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="hero-badge mb-2">Medical Directory</span>
+                        <h1 class="h2 fw-bold mb-0">{{ "Edit Doctor" if is_edit else "Add Doctor" }}</h1>
+                    </div>
+                    <a href="{{ url_for('staff_doctors') }}" class="btn btn-nav-outline">Back</a>
+                </div>
+
+                <div class="auth-card">
+                    <form method="POST" action="{{ url_for('staff_edit_doctor', doctor_id=doctor.id) if is_edit else url_for('staff_create_doctor') }}" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.full_name.label(class="form-label fw-semibold") }}
+                            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="e.g. Dr. Priya Sharma") }}
+                            {% for error in form.full_name.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-sm-6">
+                                {{ form.hospital_id.label(class="form-label fw-semibold") }}
+                                {{ form.hospital_id(class="form-select" + (" is-invalid" if form.hospital_id.errors else "")) }}
+                                {% for error in form.hospital_id.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                {{ form.specialty_id.label(class="form-label fw-semibold") }}
+                                {{ form.specialty_id(class="form-select" + (" is-invalid" if form.specialty_id.errors else "")) }}
+                                {% for error in form.specialty_id.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-sm-4">
+                                {{ form.license_number.label(class="form-label fw-semibold") }}
+                                {{ form.license_number(class="form-control" + (" is-invalid" if form.license_number.errors else ""), placeholder="MED-12345") }}
+                                {% for error in form.license_number.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.phone.label(class="form-label fw-semibold") }}
+                                {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+1 555 300 4000") }}
+                                {% for error in form.phone.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.email.label(class="form-label fw-semibold") }}
+                                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="doctor@auracare.org") }}
+                                {% for error in form.email.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            {{ form.is_active(class="form-check-input") }}
+                            {{ form.is_active.label(class="form-check-label") }}
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-care-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

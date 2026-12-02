@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                    <div>
+                        <span class="hero-badge mb-2">Patient Profile</span>
+                        <h1 class="h2 fw-bold mb-1">My Basic Profile &amp; Contact Details</h1>
+                        <p class="text-secondary mb-0">Keep your personal and emergency contact information up to date.</p>
+                    </div>
+                    <a href="{{ url_for('patient_portal') }}" class="btn btn-nav-outline align-self-start">Back to Portal</a>
+                </div>
+
+                <div class="auth-card">
+                    <form method="POST" action="{{ url_for('patient_profile') }}" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <h2 class="h5 fw-bold text-primary mb-3">Basic Information</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                {{ form.full_name.label(class="form-label fw-semibold") }}
+                                {{ form.full_name(
+                                    class="form-control" + (" is-invalid" if form.full_name.errors else ""),
+                                    placeholder="Your full name"
+                                ) }}
+                                {% for error in form.full_name.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.date_of_birth.label(class="form-label fw-semibold") }}
+                                {{ form.date_of_birth(
+                                    class="form-control" + (" is-invalid" if form.date_of_birth.errors else ""),
+                                    type="date"
+                                ) }}
+                                {% for error in form.date_of_birth.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.gender.label(class="form-label fw-semibold") }}
+                                {{ form.gender(
+                                    class="form-select" + (" is-invalid" if form.gender.errors else "")
+                                ) }}
+                                {% for error in form.gender.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                {{ form.blood_group.label(class="form-label fw-semibold") }}
+                                {{ form.blood_group(
+                                    class="form-select" + (" is-invalid" if form.blood_group.errors else "")
+                                ) }}
+                                {% for error in form.blood_group.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <hr class="my-4 border-primary-subtle">
+
+                        <h2 class="h5 fw-bold text-primary mb-3">Contact &amp; Emergency Details</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control bg-light" value="{{ current_user.email }}" disabled>
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                {{ form.phone.label(class="form-label fw-semibold") }}
+                                {{ form.phone(
+                                    class="form-control" + (" is-invalid" if form.phone.errors else ""),
+                                    placeholder="e.g. +1 555 234 5678"
+                                ) }}
+                                {% for error in form.phone.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                {{ form.emergency_contact_name.label(class="form-label fw-semibold") }}
+                                {{ form.emergency_contact_name(
+                                    class="form-control" + (" is-invalid" if form.emergency_contact_name.errors else ""),
+                                    placeholder="Trusted family member or friend"
+                                ) }}
+                                {% for error in form.emergency_contact_name.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                {{ form.emergency_contact_phone.label(class="form-label fw-semibold") }}
+                                {{ form.emergency_contact_phone(
+                                    class="form-control" + (" is-invalid" if form.emergency_contact_phone.errors else ""),
+                                    placeholder="e.g. +1 555 987 6543"
+                                ) }}
+                                {% for error in form.emergency_contact_phone.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid d-sm-flex justify-content-sm-end">
+                            {{ form.submit(class="btn btn-care-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

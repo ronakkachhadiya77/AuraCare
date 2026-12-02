@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Case Management | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Care Coordination</span>
+                <h1 class="h2 fw-bold mb-1">Patient Cases</h1>
+                <p class="text-secondary mb-0">Create, assign, and track patient care cases.</p>
+            </div>
+            <a href="{{ url_for('staff_create_case') }}" class="btn btn-care-primary align-self-start align-self-md-center">
+                + Create New Case
+            </a>
+        </div>
+
+        <!-- Status Filter Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{{ url_for('staff_cases') }}" class="btn btn-sm {% if not status_filter %}btn-nav{% else %}btn-nav-outline{% endif %}">
+                All
+            </a>
+            {% for st in valid_statuses %}
+                <a href="{{ url_for('staff_cases', status=st) }}" class="btn btn-sm {% if status_filter == st %}btn-nav{% else %}btn-nav-outline{% endif %}">
+                    {{ st|replace('_', ' ')|title }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="care-card p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>Reference #</th>
+                            <th>Title</th>
+                            <th>Patient</th>
+                            <th>Hospital / Doctor</th>
+                            <th>Coordinator</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cases %}
+                            {% set coord = item.assigned_coordinator %}
+                            <tr>
+                                <td class="fw-semibold text-primary">{{ item.case_number }}</td>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.patient.full_name }}</td>
+                                <td class="text-secondary small">
+                                    <div>{{ item.hospital.name if item.hospital else "No hospital" }}</div>
+                                    <div>{{ item.doctor.full_name if item.doctor else "No doctor" }}</div>
+                                </td>
+                                <td class="text-secondary">{{ coord.full_name if coord else "Unassigned" }}</td>
+                                <td>
+                                    <span class="badge {% if item.priority == 'urgent' %}text-bg-danger{% elif item.priority == 'high' %}text-bg-warning{% else %}text-bg-light border text-dark{% endif %}">
+                                        {{ item.priority|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if item.status == 'open' %}text-bg-primary{% elif item.status == 'in_progress' %}text-bg-info{% elif item.status == 'resolved' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                        {{ item.status|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('staff_case_detail', case_id=item.id) }}" class="btn btn-sm btn-nav-outline">
+                                        View / Update
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-secondary py-4">
+                                    No patient cases found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+<div class="care-card mt-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-primary mb-1">Medical Documents ({{ case.documents|length }})</h2>
+            <p class="small text-secondary mb-0">Accepted formats: PDF, JPG, PNG (max 5 MB). Stored privately for authorized access only.</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ upload_action }}" enctype="multipart/form-data" class="mb-4 p-3 rounded-3 bg-light border" novalidate>
+        {{ doc_form.hidden_tag() }}
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                {{ doc_form.title.label(class="form-label fw-semibold small") }}
+                {{ doc_form.title(
+                    class="form-control" + (" is-invalid" if doc_form.title.errors else ""),
+                    placeholder="e.g. Lab Report"
+                ) }}
+                {% for error in doc_form.title.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="col-12 col-md-5">
+                {{ doc_form.document.label(class="form-label fw-semibold small") }}
+                {{ doc_form.document(
+                    class="form-control" + (" is-invalid" if doc_form.document.errors else ""),
+                    accept=".pdf,.jpg,.jpeg,.png"
+                ) }}
+                {% for error in doc_form.document.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="col-12 col-md-3 d-grid">
+                {{ doc_form.submit(class="btn btn-care-primary") }}
+            </div>
+        </div>
+    </form>
+
+    {% if case.documents %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="text-secondary small text-uppercase">
+                        <th>Document</th>
+                        <th>Type</th>
+                        <th>Size</th>
+                        <th>Uploaded</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in case.documents %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ doc.title or doc.original_filename }}</div>
+                                {% if doc.title %}
+                                    <div class="small text-secondary">{{ doc.original_filename }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge text-bg-light border text-dark">
+                                    {{ doc.mime_type.split('/')[1]|upper }}
+                                </span>
+                            </td>
+                            <td class="text-secondary small">{{ doc.size_display }}</td>
+                            <td class="text-secondary small">{{ doc.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a href="{{ url_for('view_case_document', doc_id=doc.id) }}" target="_blank" rel="noopener" class="btn btn-sm btn-nav-outline">
+                                        View
+                                    </a>
+                                    <a href="{{ url_for('download_case_document', doc_id=doc.id) }}" class="btn btn-sm btn-nav">
+                                        Download
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary mb-0">No medical documents uploaded to this case yet.</p>
+    {% endif %}
+</div>

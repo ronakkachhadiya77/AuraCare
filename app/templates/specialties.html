@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Specialties | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Medical Directory</span>
+                <h1 class="h2 fw-bold mb-1">Specialties</h1>
+                <p class="text-secondary mb-0">Manage medical specialties available for AuraCare doctors.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('staff_doctors') }}" class="btn btn-nav-outline">Doctors</a>
+                <a href="{{ url_for('staff_create_specialty') }}" class="btn btn-care-primary">+ Add Specialty</a>
+            </div>
+        </div>
+
+        <div class="care-card p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Doctors</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in specialties %}
+                            <tr>
+                                <td class="fw-semibold">{{ item.name }}</td>
+                                <td class="text-secondary">{{ item.description or "—" }}</td>
+                                <td><span class="badge text-bg-light border text-dark">{{ item.doctors|length }}</span></td>
+                                <td>
+                                    {% if item.is_active %}
+                                        <span class="badge text-bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('staff_edit_specialty', specialty_id=item.id) }}" class="btn btn-sm btn-nav-outline">Edit</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-secondary py-4">No specialties added yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

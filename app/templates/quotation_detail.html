@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quotation.quote_number }} | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">{{ quotation.quote_number }} &bull; Version {{ quotation.version }}</span>
+                <h1 class="h2 fw-bold mb-1">Care Quotation</h1>
+                <p class="text-secondary mb-0">
+                    Case <strong>{{ case.case_number }}</strong> &mdash; {{ case.patient.full_name }}
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('download_quotation_pdf', quote_id=quotation.id) }}" class="btn btn-care-primary">
+                    Download PDF
+                </a>
+                {% if current_user.is_staff or current_user.is_admin %}
+                    <a href="{{ url_for('staff_revise_quotation', quote_id=quotation.id) }}" class="btn btn-nav-outline">
+                        + New Version
+                    </a>
+                    <a href="{{ url_for('staff_case_detail', case_id=case.id) }}" class="btn btn-nav-outline">Back to Case</a>
+                {% else %}
+                    <a href="{{ url_for('patient_case_detail', case_id=case.id) }}" class="btn btn-nav-outline">Back to Case</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-8">
+                <div class="care-card mb-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <span class="small text-secondary d-block">Status</span>
+                            <span class="badge {% if quotation.status == 'approved' %}text-bg-success{% elif quotation.status == 'rejected' %}text-bg-danger{% elif quotation.status == 'superseded' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                                {{ quotation.status|title }}
+                            </span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="small text-secondary d-block">Hospital</span>
+                            <strong>{{ case.hospital.name if case.hospital else "Pending" }}</strong>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="small text-secondary d-block">Doctor</span>
+                            <strong>{{ case.doctor.full_name if case.doctor else "Pending" }}</strong>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="small text-secondary d-block">Valid Until</span>
+                            <strong>{{ quotation.valid_until.strftime('%Y-%m-%d') if quotation.valid_until else "N/A" }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr class="text-secondary small text-uppercase">
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-end">Line Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in quotation.items %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge text-bg-light border text-dark">
+                                                {{ category_labels.get(item.category, item.category|title) }}
+                                            </span>
+                                        </td>
+                                        <td>{{ item.description }}</td>
+                                        <td class="text-end">{{ item.quantity }}</td>
+                                        <td class="text-end">{{ quotation.currency }} {{ "%.2f"|format(item.unit_price) }}</td>
+                                        <td class="text-end fw-semibold">{{ quotation.currency }} {{ "%.2f"|format(item.line_total) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row justify-content-end">
+                        <div class="col-12 col-sm-6 col-md-5">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">Subtotal</span>
+                                    <span>{{ quotation.currency }} {{ "%.2f"|format(quotation.subtotal) }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">Discount</span>
+                                    <span>- {{ quotation.currency }} {{ "%.2f"|format(quotation.discount_amount) }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-secondary">Tax</span>
+                                    <span>{{ quotation.currency }} {{ "%.2f"|format(quotation.tax_amount) }}</span>
+                                </div>
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between fs-5 fw-bold text-primary">
+                                    <span>Total</span>
+                                    <span>{{ quotation.currency }} {{ "%.2f"|format(quotation.total_amount) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if quotation.notes %}
+                        <hr class="my-4 border-primary-subtle">
+                        <h2 class="h6 fw-bold text-uppercase text-secondary mb-2">Notes</h2>
+                        <p class="mb-0">{{ quotation.notes }}</p>
+                    {% endif %}
+                </div>
+
+                {% if current_user.is_patient and quotation.status == 'pending' %}
+                    <div class="care-card">
+                        <h2 class="h5 fw-bold text-primary mb-2">Your Decision</h2>
+                        <p class="text-secondary mb-3">Review the itemized charges above and approve or reject this quotation.</p>
+                        <form method="POST" action="{{ url_for('patient_respond_quotation', quote_id=quotation.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Comment (optional)</label>
+                                <textarea name="patient_decision_note" rows="2" class="form-control" placeholder="Add a note for your care coordinator"></textarea>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" name="decision" value="approve" class="btn btn-success">Approve Quotation</button>
+                                <button type="submit" name="decision" value="reject" class="btn btn-outline-danger">Reject Quotation</button>
+                            </div>
+                        </form>
+                    </div>
+                {% elif quotation.responded_at %}
+                    <div class="care-card">
+                        <h2 class="h6 fw-bold text-uppercase text-secondary mb-2">Patient Response</h2>
+                        <p class="mb-1">
+                            <strong>{{ quotation.status|title }}</strong> on {{ quotation.responded_at.strftime('%Y-%m-%d %H:%M UTC') }}
+                        </p>
+                        {% if quotation.patient_decision_note %}
+                            <p class="text-secondary mb-0">Comment: {{ quotation.patient_decision_note }}</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Saved Versions Sidebar -->
+            <div class="col-12 col-lg-4">
+                <div class="care-card">
+                    <h2 class="h5 fw-bold text-primary mb-3">Quotation Versions ({{ versions|length }})</h2>
+                    <div class="d-grid gap-2">
+                        {% for ver in versions %}
+                            <a
+                                href="{{ url_for('view_quotation', quote_id=ver.id) }}"
+                                class="p-3 rounded-3 border text-decoration-none {% if ver.id == quotation.id %}bg-primary-subtle border-primary{% else %}bg-light{% endif %}"
+                            >
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="text-dark">Version {{ ver.version }}</strong>
+                                    <span class="badge {% if ver.status == 'approved' %}text-bg-success{% elif ver.status == 'rejected' %}text-bg-danger{% elif ver.status == 'superseded' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                                        {{ ver.status|title }}
+                                    </span>
+                                </div>
+                                <div class="small text-secondary">
+                                    {{ ver.currency }} {{ "%.2f"|format(ver.total_amount) }} &bull; {{ ver.created_at.strftime('%Y-%m-%d') }}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

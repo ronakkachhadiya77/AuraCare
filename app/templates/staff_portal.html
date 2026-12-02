@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Portal | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Staff &amp; Admin Access</span>
+                <h1 class="h2 fw-bold mb-1">Staff Care Portal</h1>
+                <p class="text-secondary mb-0">Welcome, {{ current_user.display_name }}. Coordinate patient care safely.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('staff_cases') }}" class="btn btn-care-primary">Manage Cases</a>
+                <a href="{{ url_for('staff_patients') }}" class="btn btn-care-outline">Assigned Patients</a>
+                <a href="{{ url_for('staff_hospitals') }}" class="btn btn-care-outline">Hospitals</a>
+                <a href="{{ url_for('staff_doctors') }}" class="btn btn-care-outline">Doctors</a>
+                <a href="{{ url_for('staff_specialties') }}" class="btn btn-care-outline">Specialties</a>
+                <a href="{{ url_for('staff_quotations') }}" class="btn btn-care-outline">Quotations</a>
+                <a href="{{ url_for('staff_services') }}" class="btn btn-care-outline">Services</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="pillar-card h-100">
+                    <h3>{% if current_user.is_admin %}Registered Patients{% else %}Assigned Patients{% endif %}</h3>
+                    <p class="fs-3 fw-bold text-primary mb-0">{{ patient_count }}</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="pillar-card h-100">
+                    <h3>{% if current_user.is_admin %}Tracked Cases{% else %}Assigned Cases{% endif %}</h3>
+                    <p class="fs-3 fw-bold text-primary mb-0">{{ case_count }}</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="pillar-card h-100">
+                    <h3>Hospitals</h3>
+                    <p class="fs-3 fw-bold text-primary mb-0">{{ hospital_count }}</p>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="pillar-card h-100">
+                    <h3>Doctors</h3>
+                    <p class="fs-3 fw-bold text-primary mb-0">{{ doctor_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

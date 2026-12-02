@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AuraCare | Modern Healthcare Companion{% endblock %}</title>
+    <!-- Bootstrap 5.3 CSS (Official CDN) -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous"
+    >
+    <!-- AuraCare Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body id="top" class="d-flex flex-column min-vh-100">
+    <!-- Responsive Bootstrap 5 Navbar -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg custom-navbar" aria-label="Primary navigation">
+            <div class="container">
+                <a class="navbar-brand brand" href="{{ url_for('home') }}">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">AuraCare</span>
+                </a>
+
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3 nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('home') }}#highlights">Services</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('home') }}#about">About</a>
+                        </li>
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.is_patient %}
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.endpoint in ('patient_portal', 'patient_dashboard') %}active{% endif %}" href="{{ url_for('patient_dashboard') }}">My Dashboard</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.endpoint == 'patient_profile' %}active{% endif %}" href="{{ url_for('patient_profile') }}">My Profile</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.endpoint in ('patient_cases', 'patient_case_detail') %}active{% endif %}" href="{{ url_for('patient_cases') }}">My Cases</a>
+                                </li>
+                            {% else %}
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.endpoint == 'patient_portal' %}active{% endif %}" href="{{ url_for('patient_portal') }}">Patient Portal</a>
+                                </li>
+                            {% endif %}
+                            {% if current_user.is_staff or current_user.is_admin %}
+                                {% if current_user.is_admin %}
+                                    <li class="nav-item">
+                                        <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+                                    </li>
+                                {% else %}
+                                    <li class="nav-item">
+                                        <a class="nav-link {% if request.endpoint == 'staff_portal' %}active{% endif %}" href="{{ url_for('staff_portal') }}">Staff Portal</a>
+                                    </li>
+                                {% endif %}
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Management
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_patients') }}">Patients</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_cases') }}">Cases</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_hospitals') }}">Hospitals</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_doctors') }}">Doctors</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_specialties') }}">Specialties</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_quotations') }}">Quotations</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('staff_services') }}">Services</a></li>
+                                        {% if current_user.is_admin %}
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('admin_users') }}">User Management</a></li>
+                                        {% endif %}
+                                    </ul>
+                                </li>
+                            {% endif %}
+                        {% endif %}
+                    </ul>
+
+                    <div class="d-grid d-lg-flex align-items-lg-center gap-2 mt-2 mt-lg-0">
+                        {% if current_user.is_authenticated %}
+                            <span class="user-pill text-center">
+                                {{ current_user.display_name }} ({{ current_user.role|title }})
+                            </span>
+                            <form method="POST" action="{{ url_for('logout') }}" class="d-grid d-lg-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-nav-outline">Logout</button>
+                            </form>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-nav-outline">Login</a>
+                            <a href="{{ url_for('register') }}" class="btn btn-nav">Register</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container pt-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show mb-2" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer id="about" class="footer">
+        <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 footer-content">
+            <p class="mb-0"><strong>AuraCare</strong> &mdash; Simple, caring digital healthcare.</p>
+            <span>&copy; 2026 AuraCare</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS Bundle (Official CDN) -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"
+    ></script>
+</body>
+</html>

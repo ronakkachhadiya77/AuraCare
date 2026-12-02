@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Register | AuraCare{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <span class="hero-badge mb-2">Get Started</span>
+                        <h1 class="auth-title">Create your AuraCare account</h1>
+                        <p class="auth-subtitle mb-0">Join as a patient or healthcare staff member.</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('register') }}" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.full_name.label(class="form-label fw-semibold") }}
+                            {{ form.full_name(
+                                class="form-control" + (" is-invalid" if form.full_name.errors else ""),
+                                placeholder="e.g. Dr. Maya Patel or Alex Rivera",
+                                autocomplete="name"
+                            ) }}
+                            {% for error in form.full_name.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label fw-semibold") }}
+                            {{ form.email(
+                                class="form-control" + (" is-invalid" if form.email.errors else ""),
+                                placeholder="you@example.com",
+                                autocomplete="email"
+                            ) }}
+                            {% for error in form.email.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.role.label(class="form-label fw-semibold") }}
+                            {{ form.role(
+                                class="form-select" + (" is-invalid" if form.role.errors else "")
+                            ) }}
+                            {% for error in form.role.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-sm-6">
+                                {{ form.password.label(class="form-label fw-semibold") }}
+                                {{ form.password(
+                                    class="form-control" + (" is-invalid" if form.password.errors else ""),
+                                    placeholder="At least 8 characters",
+                                    autocomplete="new-password"
+                                ) }}
+                                {% for error in form.password.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                {{ form.confirm_password.label(class="form-label fw-semibold") }}
+                                {{ form.confirm_password(
+                                    class="form-control" + (" is-invalid" if form.confirm_password.errors else ""),
+                                    placeholder="Re-enter password",
+                                    autocomplete="new-password"
+                                ) }}
+                                {% for error in form.confirm_password.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-care-primary btn-lg") }}
+                        </div>
+                    </form>
+
+                    <p class="text-center text-secondary mt-4 mb-0 auth-switch">
+                        Already have an account?
+                        <a href="{{ url_for('login') }}">Sign in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

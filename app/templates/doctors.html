@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Doctors | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Medical Directory</span>
+                <h1 class="h2 fw-bold mb-1">Doctors</h1>
+                <p class="text-secondary mb-0">Manage doctors, specialties, and hospital affiliations.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('staff_hospitals') }}" class="btn btn-nav-outline">Hospitals</a>
+                <a href="{{ url_for('staff_specialties') }}" class="btn btn-nav-outline">Specialties</a>
+                <a href="{{ url_for('staff_create_doctor') }}" class="btn btn-care-primary">+ Add Doctor</a>
+            </div>
+        </div>
+
+        <div class="care-card p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>Doctor</th>
+                            <th>Specialty</th>
+                            <th>Hospital</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in doctors %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ item.full_name }}</div>
+                                    {% if item.license_number %}
+                                        <div class="small text-secondary">License: {{ item.license_number }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.specialty %}
+                                        <span class="badge text-bg-primary">{{ item.specialty.name }}</span>
+                                    {% else %}
+                                        <span class="text-secondary">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-secondary">
+                                    {{ item.hospital.name if item.hospital else "Unassigned" }}
+                                </td>
+                                <td class="text-secondary small">
+                                    <div>{{ item.phone or "—" }}</div>
+                                    {% if item.email %}<div>{{ item.email }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.is_active %}
+                                        <span class="badge text-bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('staff_edit_doctor', doctor_id=item.id) }}" class="btn btn-sm btn-nav-outline">Edit</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary py-4">No doctors added yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Journey | {{ case.case_number }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">{{ case.case_number }}</span>
+                <h1 class="h2 fw-bold mb-1">My Travel &amp; Care Journey</h1>
+                <p class="text-secondary mb-0">
+                    Track your flight, visa assistance, hotel, airport pickup, and local transport details.
+                </p>
+            </div>
+            <a href="{{ url_for('patient_case_detail', case_id=case.id) }}" class="btn btn-nav-outline align-self-start">Back to Case</a>
+        </div>
+
+        {% include "_journey_timeline.html" %}
+
+        <div class="care-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="text-primary">Overall Arrangement Progress</strong>
+                <span class="small fw-semibold text-secondary">{{ done_count }} of {{ total_count }} applicable services arranged</span>
+            </div>
+            {% set pct = ((done_count * 100) // total_count) if total_count > 0 else 100 %}
+            <div class="progress" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" style="height: 10px;">
+                <div class="progress-bar bg-primary" style="width: {{ pct }}%;"></div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            {% for item in journey_rows %}
+                <div class="col-12 col-md-6">
+                    <div class="care-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold mb-0">{{ item.label }}</h2>
+                            <span class="badge {% if item.status == 'completed' %}text-bg-success{% elif item.status == 'arranged' %}text-bg-primary{% elif item.status == 'in_progress' %}text-bg-info{% elif item.status == 'not_required' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                                {{ item.status_label }}
+                            </span>
+                        </div>
+
+                        <dl class="row mb-0 g-2 small">
+                            <dt class="col-4 text-secondary">Reference</dt>
+                            <dd class="col-8 fw-semibold mb-0">{{ item.reference or "Pending details" }}</dd>
+
+                            <dt class="col-4 text-secondary">Scheduled</dt>
+                            <dd class="col-8 mb-0">
+                                {{ item.scheduled_at.strftime('%Y-%m-%d %H:%M UTC') if item.scheduled_at else "Not scheduled yet" }}
+                            </dd>
+
+                            <dt class="col-4 text-secondary">Notes</dt>
+                            <dd class="col-8 mb-0 text-secondary">{{ item.notes or "No additional notes." }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

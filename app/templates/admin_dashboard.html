@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Admin Operations</span>
+                <h1 class="h2 fw-bold mb-1">AuraCare Admin Dashboard</h1>
+                <p class="text-secondary mb-0">Live overview of patients, active cases, quotations, payments, and arrivals.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('staff_patients') }}" class="btn btn-sm btn-nav-outline">Patients</a>
+                <a href="{{ url_for('staff_cases') }}" class="btn btn-sm btn-nav-outline">Cases</a>
+                <a href="{{ url_for('staff_hospitals') }}" class="btn btn-sm btn-nav-outline">Hospitals</a>
+                <a href="{{ url_for('staff_doctors') }}" class="btn btn-sm btn-nav-outline">Doctors</a>
+                <a href="{{ url_for('staff_quotations') }}" class="btn btn-sm btn-nav-outline">Quotations</a>
+                <a href="{{ url_for('staff_services') }}" class="btn btn-sm btn-nav-outline">Services</a>
+                <a href="{{ url_for('admin_users') }}" class="btn btn-sm btn-care-primary">Users</a>
+            </div>
+        </div>
+
+        <!-- Key Metrics Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="pillar-card h-100">
+                    <h3>Total Patients</h3>
+                    <p class="fs-2 fw-bold text-primary mb-1">{{ total_patients }}</p>
+                    <a href="{{ url_for('staff_patients') }}" class="small text-decoration-none fw-semibold">Manage patients &rarr;</a>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="pillar-card h-100">
+                    <h3>Active Cases</h3>
+                    <p class="fs-2 fw-bold text-primary mb-1">{{ active_cases_count }}</p>
+                    <span class="small text-secondary d-block">{{ total_cases_count }} total cases</span>
+                    <a href="{{ url_for('staff_cases') }}" class="small text-decoration-none fw-semibold">Manage cases &rarr;</a>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="pillar-card h-100">
+                    <h3>Pending Quotations</h3>
+                    <p class="fs-2 fw-bold text-primary mb-1">{{ pending_quotations_count }}</p>
+                    <a href="{{ url_for('staff_quotations', status='pending') }}" class="small text-decoration-none fw-semibold">Review quotations &rarr;</a>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="pillar-card h-100">
+                    <h3>Payments</h3>
+                    {% if payments_by_currency %}
+                        {% for cur, total in payments_by_currency %}
+                            <p class="fs-4 fw-bold text-success mb-0">{{ cur }} {{ "%.2f"|format(total) }}</p>
+                        {% endfor %}
+                    {% else %}
+                        <p class="fs-3 fw-bold text-success mb-0">USD 0.00</p>
+                    {% endif %}
+                    <span class="small text-secondary d-block mt-1">{{ payment_count }} recorded payment(s)</span>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="pillar-card h-100">
+                    <h3>Upcoming Arrivals</h3>
+                    <p class="fs-2 fw-bold text-primary mb-1">{{ upcoming_arrivals_count }}</p>
+                    <a href="{{ url_for('staff_services') }}" class="small text-decoration-none fw-semibold">Manage services &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Navigation Cards -->
+        <div class="care-card mb-4">
+            <h2 class="h5 fw-bold text-primary mb-3">Management Sections</h2>
+            <div class="row g-3">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('staff_patients') }}" class="p-3 rounded-3 bg-light border d-block text-decoration-none h-100">
+                        <strong class="d-block text-dark">Patients</strong>
+                        <span class="small text-secondary">{{ total_patients }} profiles</span>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('staff_cases') }}" class="p-3 rounded-3 bg-light border d-block text-decoration-none h-100">
+                        <strong class="d-block text-dark">Cases</strong>
+                        <span class="small text-secondary">{{ total_cases_count }} cases</span>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('staff_hospitals') }}" class="p-3 rounded-3 bg-light border d-block text-decoration-none h-100">
+                        <strong class="d-block text-dark">Hospitals</strong>
+                        <span class="small text-secondary">{{ hospital_count }} hospitals, {{ doctor_count }} doctors</span>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('staff_quotations') }}" class="p-3 rounded-3 bg-light border d-block text-decoration-none h-100">
+                        <strong class="d-block text-dark">Quotations</strong>
+                        <span class="small text-secondary">{{ pending_quotations_count }} pending</span>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('staff_services') }}" class="p-3 rounded-3 bg-light border d-block text-decoration-none h-100">
+                        <strong class="d-block text-dark">Services</strong>
+                        <span class="small text-secondary">{{ upcoming_arrivals_count }} upcoming</span>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ url_for('admin_users') }}" class="p-3 rounded-3 bg-light border d-block text-decoration-none h-100">
+                        <strong class="d-block text-dark">Users</strong>
+                        <span class="small text-secondary">{{ user_count }} accounts</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Arrivals -->
+        <div class="care-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold text-primary mb-0">Upcoming Patient Arrivals</h2>
+                <a href="{{ url_for('staff_services') }}" class="btn btn-sm btn-nav-outline">All Services</a>
+            </div>
+            {% if upcoming_arrivals %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase">
+                                <th>Scheduled</th>
+                                <th>Patient</th>
+                                <th>Case #</th>
+                                <th>Service</th>
+                                <th>Reference</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in upcoming_arrivals %}
+                                <tr>
+                                    <td class="fw-semibold">{{ item.scheduled_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+                                    <td>{{ item.case.patient.full_name }}</td>
+                                    <td class="text-primary fw-semibold">{{ item.case.case_number }}</td>
+                                    <td>{{ service_labels.get(item.service_type, item.service_type|title) }}</td>
+                                    <td class="text-secondary">{{ item.provider_or_reference or "—" }}</td>
+                                    <td>
+                                        <span class="badge text-bg-info">
+                                            {{ journey_status_labels.get(item.status, item.status|title) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('staff_case_journey', case_id=item.case_id) }}" class="btn btn-sm btn-nav-outline">Journey</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0">No upcoming patient arrivals scheduled.</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Cases & Payments -->
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <div class="care-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold text-primary mb-0">Recent Active Cases</h2>
+                        <a href="{{ url_for('staff_cases') }}" class="btn btn-sm btn-nav-outline">View All</a>
+                    </div>
+                    {% if recent_cases %}
+                        <div class="d-grid gap-2">
+                            {% for c in recent_cases %}
+                                <a href="{{ url_for('staff_case_detail', case_id=c.id) }}" class="p-3 rounded-3 bg-light border text-decoration-none d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong class="text-dark d-block">{{ c.case_number }} &mdash; {{ c.title }}</strong>
+                                        <span class="small text-secondary">{{ c.patient.full_name }}</span>
+                                    </div>
+                                    <span class="badge text-bg-primary">{{ c.status|replace('_', ' ')|title }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-secondary mb-0">No active cases right now.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="care-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold text-primary mb-0">Recent Payments</h2>
+                    </div>
+                    {% if recent_payments %}
+                        <div class="d-grid gap-2">
+                            {% for pay in recent_payments %}
+                                <a href="{{ url_for('staff_case_payments', case_id=pay.case_id) }}" class="p-3 rounded-3 bg-light border text-decoration-none d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong class="text-success d-block">{{ pay.currency }} {{ "%.2f"|format(pay.amount) }}</strong>
+                                        <span class="small text-secondary">{{ pay.case.case_number }} &bull; {{ pay.payment_date.strftime('%Y-%m-%d') }}</span>
+                                    </div>
+                                    <span class="badge text-bg-light border text-dark">{{ method_labels.get(pay.payment_method, pay.payment_method|title) }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-secondary mb-0">No payments recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

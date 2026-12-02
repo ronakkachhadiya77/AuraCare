@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | AuraCare{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light-care">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">Patient Dashboard</span>
+                <h1 class="h2 fw-bold mb-1">Welcome, {{ current_user.display_name }}</h1>
+                <p class="text-secondary mb-0">
+                    Your personal care status, coordinator, quotations, payments, documents, and journey timeline.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('patient_cases') }}" class="btn btn-sm btn-nav-outline">All My Cases ({{ cases|length }})</a>
+                <a href="{{ url_for('patient_profile') }}" class="btn btn-sm btn-care-primary">Edit My Profile</a>
+            </div>
+        </div>
+
+        {% if cases|length > 1 %}
+            <div class="care-card p-3 mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="small fw-semibold text-secondary me-1">Select Case:</span>
+                    {% for item in cases %}
+                        <a
+                            href="{{ url_for('patient_dashboard', case_id=item.id) }}"
+                            class="btn btn-sm {% if selected_case and item.id == selected_case.id %}btn-nav{% else %}btn-nav-outline{% endif %}"
+                        >
+                            {{ item.case_number }} &mdash; {{ item.title }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if selected_case %}
+            <!-- Case Status & Assigned Coordinator Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-7">
+                    <div class="care-card h-100">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <span class="small text-secondary d-block">Case Reference: <strong class="text-primary">{{ selected_case.case_number }}</strong></span>
+                                <h2 class="h4 fw-bold mb-0">{{ selected_case.title }}</h2>
+                            </div>
+                            <span class="badge {% if selected_case.status == 'open' %}text-bg-primary{% elif selected_case.status == 'in_progress' %}text-bg-info{% elif selected_case.status == 'resolved' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                {{ selected_case.status|replace('_', ' ')|title }}
+                            </span>
+                        </div>
+
+                        <div class="row g-3 small mb-3">
+                            <div class="col-6 col-sm-4">
+                                <span class="text-secondary d-block">Priority</span>
+                                <strong>{{ selected_case.priority|title }}</strong>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <span class="text-secondary d-block">Hospital</span>
+                                <strong>{{ selected_case.hospital.name if selected_case.hospital else "Pending" }}</strong>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <span class="text-secondary d-block">Doctor</span>
+                                <strong>{{ selected_case.doctor.full_name if selected_case.doctor else "Pending" }}</strong>
+                            </div>
+                        </div>
+
+                        {% if selected_case.notes %}
+                            <div class="p-3 rounded-3 bg-light border small mb-3">
+                                <strong class="d-block text-secondary mb-1">Coordinator Update</strong>
+                                {{ selected_case.notes }}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ url_for('patient_case_detail', case_id=selected_case.id) }}" class="btn btn-sm btn-nav-outline">Open Case Details</a>
+                            <a href="{{ url_for('patient_case_journey', case_id=selected_case.id) }}" class="btn btn-sm btn-nav-outline">Travel &amp; Logistics</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assigned Coordinator Card -->
+                <div class="col-12 col-lg-5">
+                    <div class="care-card h-100">
+                        <h2 class="h5 fw-bold text-primary mb-3">Assigned Care Coordinator</h2>
+                        {% if coordinator %}
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="fw-bold fs-5 mb-1">{{ coordinator.full_name }}</div>
+                                <div class="small text-secondary mb-2">
+                                    {{ coordinator.staff_type|title }}
+                                    {% if coordinator.specialization %} &bull; {{ coordinator.specialization }}{% endif %}
+                                </div>
+                                <div class="small">
+                                    <strong>Phone:</strong> {{ coordinator.phone or "Available via AuraCare" }}
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                A dedicated AuraCare coordinator will be assigned to your case shortly.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotation & Payment Summary Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-6">
+                    <div class="care-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold text-primary mb-0">Latest Quotation</h2>
+                            {% if active_quote %}
+                                <span class="badge {% if active_quote.status == 'approved' %}text-bg-success{% elif active_quote.status == 'rejected' %}text-bg-danger{% elif active_quote.status == 'superseded' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                                    {{ active_quote.status|title }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {% if active_quote %}
+                            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                                <span class="fw-semibold text-primary">{{ active_quote.quote_number }} (v{{ active_quote.version }})</span>
+                                <span class="fs-4 fw-bold">{{ active_quote.currency }} {{ "%.2f"|format(active_quote.total_amount) }}</span>
+                            </div>
+                            <p class="small text-secondary mb-3">
+                                {{ active_quote.items|length }} itemized charge(s)
+                                {% if active_quote.valid_until %} &bull; Valid until {{ active_quote.valid_until.strftime('%Y-%m-%d') }}{% endif %}
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ url_for('view_quotation', quote_id=active_quote.id) }}" class="btn btn-sm btn-care-primary">
+                                    {% if active_quote.status == 'pending' %}Review &amp; Approve/Reject{% else %}View Quotation{% endif %}
+                                </a>
+                                <a href="{{ url_for('download_quotation_pdf', quote_id=active_quote.id) }}" class="btn btn-sm btn-nav-outline">Download PDF</a>
+                            </div>
+                        {% else %}
+                            <p class="text-secondary mb-0">No quotation has been prepared for this case yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="care-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold text-primary mb-0">Payment Summary</h2>
+                            <span class="badge {% if payment_summary.payment_status == 'Paid in Full' %}text-bg-success{% elif payment_summary.payment_status == 'Partially Paid' %}text-bg-info{% elif payment_summary.payment_status == 'Unpaid' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                                {{ payment_summary.payment_status }}
+                            </span>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 bg-light border">
+                                    <span class="small text-secondary d-block">Quotation</span>
+                                    <strong class="small">{{ payment_summary.currency }} {{ "%.2f"|format(payment_summary.quotation_total) }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 bg-light border">
+                                    <span class="small text-secondary d-block">Paid</span>
+                                    <strong class="small text-success">{{ payment_summary.currency }} {{ "%.2f"|format(payment_summary.amount_paid) }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 bg-light border">
+                                    <span class="small text-secondary d-block">Remaining</span>
+                                    <strong class="small text-primary">{{ payment_summary.currency }} {{ "%.2f"|format(payment_summary.remaining_balance) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{{ url_for('patient_case_payments', case_id=selected_case.id) }}" class="btn btn-sm btn-nav-outline">
+                            View Payments &amp; Receipts ({{ selected_case.payments|length }})
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Journey Timeline -->
+            {% include "_journey_timeline.html" %}
+
+            <!-- Medical Documents -->
+            <div class="care-card mt-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold text-primary mb-1">My Medical Documents ({{ selected_case.documents|length }})</h2>
+                        <p class="small text-secondary mb-0">Privately stored records accessible only to you and your assigned care team.</p>
+                    </div>
+                    <a href="{{ url_for('patient_case_detail', case_id=selected_case.id) }}" class="btn btn-sm btn-nav-outline align-self-start">Upload / Manage Documents</a>
+                </div>
+
+                {% if selected_case.documents %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr class="text-secondary small text-uppercase">
+                                    <th>Document</th>
+                                    <th>Type</th>
+                                    <th>Size</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in selected_case.documents %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ doc.title or doc.original_filename }}</td>
+                                        <td><span class="badge text-bg-light border text-dark">{{ doc.mime_type.split('/')[1]|upper }}</span></td>
+                                        <td class="text-secondary small">{{ doc.size_display }}</td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-2">
+                                                <a href="{{ url_for('view_case_document', doc_id=doc.id) }}" target="_blank" rel="noopener" class="btn btn-sm btn-nav-outline">View</a>
+                                                <a href="{{ url_for('download_case_document', doc_id=doc.id) }}" class="btn btn-sm btn-nav">Download</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary mb-0">No documents uploaded to this case yet.</p>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="care-card">
+                <h2 class="h5 fw-bold mb-2">No Active Care Cases Yet</h2>
+                <p class="text-secondary mb-3">
+                    Your AuraCare account is active. Once a care coordinator opens a case for you, your case status,
+                    quotations, payments, documents, and journey timeline will appear here.
+                </p>
+                <a href="{{ url_for('patient_profile') }}" class="btn btn-care-primary">Complete My Profile</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
