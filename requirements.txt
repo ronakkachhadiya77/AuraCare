@@ -14,7 +14,7 @@ Jinja2==3.1.6
 Mako==1.4.3
 MarkupSafe==3.0.4
 pillow==13.0.0
-psycopg==3.3.9
+psycopg[binary]==3.3.9
 python-dotenv==1.2.4
 SQLAlchemy==2.0.58
 typing_extensions==4.16.0
